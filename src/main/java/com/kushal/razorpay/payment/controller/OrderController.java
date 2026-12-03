@@ -1,4 +1,5 @@
 package com.kushal.razorpay.payment.controller;
+import com.kushal.razorpay.merchant.security.MerchantContext;
 import com.kushal.razorpay.payment.dto.request.CreateOrderRequest;
 import com.kushal.razorpay.payment.dto.response.OrderResponse;
 import com.kushal.razorpay.payment.service.OrderService;
@@ -17,12 +18,12 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class OrderController {
 
-    private final OrderService orderService;
+    private final MerchantContext merchantContext;
 
-    UUID merchantId = UUID.fromString("f1be7c4d-7965-49c4-83dc-0e2f199fed0f"); // TODO : replace it with MerchantContext
+    private final OrderService orderService;
 
     @PostMapping
     public ResponseEntity<OrderResponse> create(@RequestBody @Valid CreateOrderRequest request){
-        return ResponseEntity.status(HttpStatus.CREATED).body(orderService.create(merchantId,request));
+        return ResponseEntity.status(HttpStatus.CREATED).body(orderService.create(merchantContext.getMerchantId(),request));
     }
 }

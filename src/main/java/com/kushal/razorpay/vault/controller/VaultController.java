@@ -1,4 +1,5 @@
 package com.kushal.razorpay.vault.controller;
+import com.kushal.razorpay.merchant.security.MerchantContext;
 import com.kushal.razorpay.vault.dto.request.TokenizeRequest;
 import com.kushal.razorpay.vault.dto.response.TokenizeResponse;
 import com.kushal.razorpay.vault.service.VaultService;
@@ -10,7 +11,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
@@ -18,12 +18,10 @@ import java.util.UUID;
 public class VaultController {
 
     private final VaultService vaultService;
-    UUID merchantId = UUID.fromString("721fa501-6b7d-47de-8ba8-5ce280aba958"); // TODO : replace it with MerchantContext
+    private final MerchantContext merchantContext;
 
     @PostMapping("/tokenize")
-    public ResponseEntity<TokenizeResponse> tokenize(@Valid @RequestBody TokenizeRequest request, UUID merchantId){
-        return ResponseEntity.status(HttpStatus.CREATED).body(vaultService.tokenize(request,merchantId));
+    public ResponseEntity<TokenizeResponse> tokenize(@Valid @RequestBody TokenizeRequest request){
+        return ResponseEntity.status(HttpStatus.CREATED).body(vaultService.tokenize(request,merchantContext.getMerchantId()));
     }
-
-
 }

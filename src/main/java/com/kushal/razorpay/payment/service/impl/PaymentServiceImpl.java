@@ -71,7 +71,7 @@ public class PaymentServiceImpl implements PaymentService {
                                    request.method(),
                                    request.methodDetails());
 
-        paymentTransitionService.apply(payment,PaymentEvent.AUTHORIZE_ATTEMPT);
+            paymentTransitionService.apply(payment,PaymentEvent.AUTHORIZE_ATTEMPT);
         PaymentResult result = paymentGatewayRouter.initiate(paymentRequest);
 
         switch (result) {
@@ -165,5 +165,7 @@ public class PaymentServiceImpl implements PaymentService {
 
         paymentRepository.save(payment);
         orderRepository.save(orderRecord);
+
+        //TODO : Send  an outbox (kafka event)
     }
 }

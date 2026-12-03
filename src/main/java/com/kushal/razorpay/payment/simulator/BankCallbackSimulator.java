@@ -52,7 +52,7 @@ public class BankCallbackSimulator {
 
         ChaosMode chaosMode = simulatorConfig.getChaosMode();
         switch (chaosMode){
-            case  SUCCESS -> resolved(payment,true);
+            case SUCCESS -> resolved(payment,true);
             case FAILURE -> resolved(payment,false);
             case TIMEOUT -> {
                 log.debug("BankCallback Simulator : Payment timed out");
@@ -68,7 +68,6 @@ public class BankCallbackSimulator {
         }else{
             paymentService.resolveAuthorization(payment.getId(),false,null,"SIM_BANK_ERROR_CODE","Simulated bank declined");
         }
-
     }
     private boolean shouldApprove(Payment payment, SimulatorConfig.MethodSimulatorConfig methodConfig){
         int bucket = Math.abs(payment.getId().hashCode()) % 100;

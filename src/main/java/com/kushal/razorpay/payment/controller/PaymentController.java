@@ -1,5 +1,6 @@
 package com.kushal.razorpay.payment.controller;
 
+import com.kushal.razorpay.merchant.security.MerchantContext;
 import com.kushal.razorpay.payment.dto.request.PaymentInitRequest;
 import com.kushal.razorpay.payment.dto.response.PaymentResponse;
 import com.kushal.razorpay.payment.service.PaymentService;
@@ -16,16 +17,16 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class PaymentController {
 
+    private final MerchantContext merchantContext;
     private final PaymentService paymentService;
-    UUID merchantId = UUID.fromString("f1be7c4d-7965-49c4-83dc-0e2f199fed0f"); // TODO : replace it with MerchantContext
 
     @PostMapping
     public ResponseEntity<PaymentResponse> initiate(@Valid @RequestBody PaymentInitRequest request){
-        return ResponseEntity.status(HttpStatus.CREATED).body(paymentService.initiate(merchantId,request));
+        return ResponseEntity.status(HttpStatus.CREATED).body(paymentService.initiate(merchantContext.getMerchantId(),request));
     }
 
     @PostMapping("/{paymentId}/capture")
     public ResponseEntity<PaymentResponse> capture(@PathVariable UUID paymentId){
-        return ResponseEntity.ok(paymentService.capture(merchantId,paymentId));
+        return ResponseEntity.ok(paymentService.capture(merchantContext.getMerchantId(),paymentId));
     }
 }
