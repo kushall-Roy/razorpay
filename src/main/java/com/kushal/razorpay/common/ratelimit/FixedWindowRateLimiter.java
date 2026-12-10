@@ -17,7 +17,7 @@ public class FixedWindowRateLimiter implements RateLimiter{
     @Override
     public RateLimitResult check(String key, int maxRequestAllowed, long windowSeconds) {
 
-        String redisKey = "rate-limit:fixed"+key;
+        String redisKey = "rate-limit:fixed:"+key;
 
         Long count = redis.opsForValue().increment(redisKey);
 
