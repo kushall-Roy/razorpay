@@ -8,6 +8,7 @@ import java.util.UUID;
 public record OrderResponse(
         UUID id,  //order id inside razor pay
         UUID merchantId,
+        UUID customerId,
         String receipt,
         Money amount,
         OrderStatus status,

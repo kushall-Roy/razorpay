@@ -80,7 +80,7 @@ public class ApiKeyServiceImpl implements ApiKeyService {
 
         apiKey.setEnabled(false);
         apiKeyCache.evict(apiKey.getKeyId()); // Important steps to sync cache and DB
-        apiKeyRepository.save(apiKey);  // explicitly adding, not require though due to @Transactional
+        // apiKeyRepository.save(apiKey);  // explicitly adding, not require though due to @Transactional
     }
     @Override
     @Transactional

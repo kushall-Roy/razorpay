@@ -20,6 +20,7 @@ import com.kushal.razorpay.payment.statemachine.PaymentTransitionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -38,10 +39,13 @@ public class PaymentServiceImpl implements PaymentService {
     private final PaymentTransitionLogRepository paymentTransitionLogRepository;
 
     @Override
-    @Transactional()
+    @Transactional
     public PaymentResponse initiate(UUID merchantId, PaymentInitRequest request) {
 
-        OrderRecord order = orderRepository.findByIdAndMerchantId(request.orderId(), merchantId)
+//        OrderRecord order = orderRepository.findByIdAndMerchantId(request.orderId(), merchantId)
+//                .orElseThrow(()-> new ResourceNotFoundException("order", request.orderId()));
+
+        OrderRecord order = orderRepository.findByIdAndMerchantIdForUpdate(request.orderId(), merchantId)
                 .orElseThrow(()-> new ResourceNotFoundException("order", request.orderId()));
 
         if(order.getOrderStatus() != OrderStatus.CREATED && order.getOrderStatus() != OrderStatus.ATTEMPTED){
@@ -71,7 +75,7 @@ public class PaymentServiceImpl implements PaymentService {
                                    request.method(),
                                    request.methodDetails());
 
-            paymentTransitionService.apply(payment,PaymentEvent.AUTHORIZE_ATTEMPT);
+        paymentTransitionService.apply(payment,PaymentEvent.AUTHORIZE_ATTEMPT);
         PaymentResult result = paymentGatewayRouter.initiate(paymentRequest);
 
         switch (result) {
@@ -99,7 +103,10 @@ public class PaymentServiceImpl implements PaymentService {
     public PaymentResponse capture(UUID merchantId, UUID paymentId) {
 
         //first check if the payment is real or not
-        Payment payment = paymentRepository.findByIdAndMerchantId(paymentId,merchantId)
+//        Payment payment = paymentRepository.findByIdAndMerchantId(paymentId,merchantId)
+//                .orElseThrow(()-> new ResourceNotFoundException("payment",paymentId));
+
+        Payment payment = paymentRepository.findByIdAndMerchantIdForUpdate(paymentId,merchantId)
                 .orElseThrow(()-> new ResourceNotFoundException("payment",paymentId));
 
         //payment.setStatus(PaymentStatus.CAPTURING); //TODO: StateMachine need here
@@ -121,7 +128,9 @@ public class PaymentServiceImpl implements PaymentService {
         }
 
         payment = paymentRepository.save(payment);
+
         //TODO : Send  an outbox (kafka event)
+
         return paymentMapper.toResponse(payment);
     }
 
@@ -129,7 +138,10 @@ public class PaymentServiceImpl implements PaymentService {
     @Transactional
     public void resolveAuthorization(UUID paymentId, boolean approve, String bankRef, String errorCode, String errorDescription) {
 
-        Payment payment = paymentRepository.findById(paymentId)
+//        Payment payment = paymentRepository.findById(paymentId)
+//                .orElseThrow(()-> new ResourceNotFoundException("Payment",paymentId));
+
+        Payment payment = paymentRepository.findByIdForUpdate(paymentId)
                 .orElseThrow(()-> new ResourceNotFoundException("Payment",paymentId));
 
         if(payment.getStatus() != PaymentStatus.AUTHORIZING){
