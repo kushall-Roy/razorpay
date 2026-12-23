@@ -1,4 +1,5 @@
 package com.kushal.razorpay.payment.service.impl;
+import com.kushal.razorpay.common.enums.EventAggregateType;
 import com.kushal.razorpay.common.enums.OrderStatus;
 import com.kushal.razorpay.common.exception.BusinessRuleViolationException;
 import com.kushal.razorpay.common.exception.DuplicateResourceException;
@@ -11,6 +12,7 @@ import com.kushal.razorpay.payment.entity.OrderRecord;
 import com.kushal.razorpay.payment.entity.Payment;
 import com.kushal.razorpay.payment.mapper.OrderMapper;
 import com.kushal.razorpay.payment.mapper.PaymentMapper;
+import com.kushal.razorpay.payment.outbox.OutboxEventPublisher;
 import com.kushal.razorpay.payment.repository.OrderRepository;
 import com.kushal.razorpay.payment.repository.PaymentRepository;
 import com.kushal.razorpay.payment.service.OrderService;
@@ -21,6 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -35,6 +38,7 @@ public class OrderServiceImpl implements OrderService {
     private final PaymentMapper paymentMapper;
     private final OrderMapper orderMapper;
     private final CustomerService customerService;
+    private final OutboxEventPublisher eventPublisher;
 
     @Value("${payment.order.default-order-expiry-minutes:30}")
     private int defaultOrderExpiryMinutes;
@@ -67,7 +71,14 @@ public class OrderServiceImpl implements OrderService {
 
         orderRecord = orderRepository.save(orderRecord);
 
-        // TODO: publish Kafka event about order creation
+        eventPublisher.publish(EventAggregateType.ORDER,orderRecord.getId(),"ORDER_CREATED",
+                  Map.of("orderId",orderRecord.getId(),
+                        "merchantId",merchantId.toString(),
+                        "status",orderRecord.getOrderStatus().name(),
+                        "amountUnits",orderRecord.getAmount().getAmountUnits(),
+                        "amountCurrency",orderRecord.getAmount().getCurrency()
+                        )
+                   );  //All it does, just pushing the event in database
 
 //        return new OrderResponse(orderRecord.getId(),
 //                orderRecord.getMerchantId(),
@@ -112,6 +123,15 @@ public class OrderServiceImpl implements OrderService {
 
         order.setOrderStatus(OrderStatus.CANCELLED);
         order = orderRepository.save(order);
+
+        eventPublisher.publish(EventAggregateType.ORDER,order.getId(),"ORDER_CANCELLED",
+                Map.of("orderId",order.getId(),
+                        "merchantId",merchantId.toString(),
+                        "orderStatus",order.getOrderStatus().name(),
+                        "amountUnits",order.getAmount().getAmountUnits(),
+                        "amountCurrency",order.getAmount().getCurrency()
+                )
+        );
 
 //        return new OrderResponse(order.getId(),
 //                order.getMerchantId(),
