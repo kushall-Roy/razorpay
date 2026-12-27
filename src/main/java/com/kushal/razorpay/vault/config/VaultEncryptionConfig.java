@@ -21,14 +21,4 @@ public class VaultEncryptionConfig {
         return new AesBytesEncryptor(decKey, KeyGenerators.secureRandom(12),
                 AesBytesEncryptor.CipherAlgorithm.GCM);
     }
-
-    @Bean
-    public BytesEncryptor dekEncryptor(){
-        byte[] masterKeyBytes = Base64.getDecoder().decode(masterKey);
-//        SecretKeySpec decKey = new SecretKeySpec(masterKeyBytes,"AES");
-//        return new AesBytesEncryptor(decKey,KeyGenerators.secureRandom(12),
-//                AesBytesEncryptor.CipherAlgorithm.GCM);
-        return panEncryptor(masterKeyBytes);
-
-    }
 }
