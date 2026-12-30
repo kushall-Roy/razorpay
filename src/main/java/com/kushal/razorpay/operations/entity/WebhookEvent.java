@@ -45,6 +45,7 @@ public class WebhookEvent extends BaseEntity {
 
 
     @Column(nullable = false)
+    @Builder.Default
     private Integer attempts=0;
 
     private LocalDateTime nextRetryAt;

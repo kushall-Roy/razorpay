@@ -12,5 +12,7 @@ public interface WebhookConfigRepository extends JpaRepository<MerchantWebhookCo
 
     Optional<MerchantWebhookConfig> findByIdAndMerchant_Id(UUID configId, UUID merchantId);
 
-    List<MerchantWebhookConfig> findByIdAndMerchant_IdAndEnabledTrue(UUID merchantId);
+    List<MerchantWebhookConfig> findByMerchant_IdAndEnabledTrue(UUID merchantId);
+
+
 }

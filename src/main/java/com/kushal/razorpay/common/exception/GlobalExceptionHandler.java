@@ -42,7 +42,6 @@ public class GlobalExceptionHandler {
                 .header("X-RateLimit-Reset",String.valueOf(
                         Instant.now().plusSeconds(ex.getRetryAfterSeconds()).getEpochSecond()
                 ))
-                .body(ErrorResponse.of("RATE_LIMIT_EXCEEDED",
-                ex.getMessage()));
+                .body(ErrorResponse.of("RATE_LIMIT_EXCEEDED", ex.getMessage()));
     }
 }

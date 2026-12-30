@@ -18,7 +18,7 @@ public class AesEncryptionConfig {
     @Bean
     public BytesEncryptor masterKeyEncryptor(){
         byte[] masterKeyBytes = Base64.getDecoder().decode(masterKey);
-        SecretKeySpec decKey = new SecretKeySpec(masterKeyBytes,"AES");
+        SecretKeySpec decKey = new SecretKeySpec(masterKeyBytes,"AES/GCM/NoPadding");
         return new AesBytesEncryptor(decKey, KeyGenerators.secureRandom(12),
                 AesBytesEncryptor.CipherAlgorithm.GCM);
     }
